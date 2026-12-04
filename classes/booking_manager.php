@@ -532,11 +532,12 @@ class booking_manager {
                 $DB->set_field('local_evenements_invitee', 'bookingid', $booking->id, ['id' => $invitee->id]);
             }
 
-            $DB->execute(
-                "UPDATE {local_evenements_waitlist} SET status = :booked
-                           WHERE eventid = :e AND status IN ('waiting', 'notified') AND " .
-                $DB->sql_equal('email', ':email', false, false),
-                ['booked' => 'booked', 'e' => $event->id, 'email' => $email]
+            $DB->set_field_select(
+                'local_evenements_waitlist',
+                'status',
+                'booked',
+                "eventid = :e AND status IN ('waiting', 'notified') AND " . $DB->sql_equal('email', ':email', false, false),
+                ['e' => $event->id, 'email' => $email]
             );
 
             $transaction->allow_commit();

@@ -50,6 +50,12 @@ if (!has_capability('local/evenements:scan', $context) && !booking_manager::orga
 $resultcode = '';
 $ticket = $token !== '' ? booking_manager::get_ticket_by_token($token) : false;
 
+// The ticket (holder, category, event) is shown, and can be checked in, only by people who may scan its event.
+$canscanall = has_capability('local/evenements:scan', $context);
+if ($ticket && !$canscanall && !booking_manager::can_manage((int) $ticket->eventid)) {
+    throw new required_capability_exception($context, 'local/evenements:scan', 'nopermissions', '');
+}
+
 if ($ticket && $action === 'validate' && confirm_sesskey()) {
     $resultcode = booking_manager::check_in($ticket, (int) $USER->id);
     $ticket = booking_manager::get_ticket_by_token($token);
@@ -59,6 +65,9 @@ echo $OUTPUT->header();
 echo \local_evenements\output\ui::console(null, 'scan');
 echo $OUTPUT->heading(get_string('scan', 'local_evenements'));
 foreach (booking_manager::get_live_counters() as $live) {
+    if (!$canscanall && !booking_manager::can_manage((int) $live->id)) {
+        continue;
+    }
     echo html_writer::div(
         get_string('livecounter', 'local_evenements', (object) [
         'name' => format_string($live->name), 'used' => $live->used, 'total' => $live->total]),

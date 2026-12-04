@@ -1,3 +1,20 @@
+/*
+ * This file is part of Moodle - http://moodle.org/
+ *
+ * Moodle is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Moodle is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 /* local_evenements: public and management interface. Colours follow the site theme (--bs-primary). */
 .path-local-evenements {
     --evt-radius: 12px;
@@ -849,23 +866,23 @@
 }
 
 @media print {
-    .evt-print-actions,
-    #page-footer,
-    .navbar,
-    nav,
-    footer,
-    .drawer,
-    #page-header {
+    .path-local-evenements .evt-print-actions,
+    .path-local-evenements #page-footer,
+    .path-local-evenements .navbar,
+    .path-local-evenements nav,
+    .path-local-evenements footer,
+    .path-local-evenements .drawer,
+    .path-local-evenements #page-header {
         /* stylelint-disable-next-line declaration-no-important */
         display: none !important;
     }
-    .evt-printtable tr {
+    .path-local-evenements .evt-printtable tr {
         page-break-inside: avoid;
     }
-    .evt-printtable thead {
+    .path-local-evenements .evt-printtable thead {
         display: table-header-group;
     }
-    body {
+    body.path-local-evenements {
         /* stylelint-disable-next-line declaration-no-important */
         background: #fff !important;
     }
@@ -2165,40 +2182,40 @@ body.evt-console .evt-side.is-open {
 }
 
 @media print {
-    .evt-side,
-    .evt-mobilebar,
-    .evt-palette,
-    .evt-reporthead button,
-    #page-header,
-    .navbar,
-    #page-footer,
-    .drawer,
-    .drawer-toggles,
-    .btn-footer-popover,
-    .evt-eventhead .btn {
+    .path-local-evenements .evt-side,
+    .path-local-evenements .evt-mobilebar,
+    .path-local-evenements .evt-palette,
+    .path-local-evenements .evt-reporthead button,
+    .path-local-evenements #page-header,
+    .path-local-evenements .navbar,
+    .path-local-evenements #page-footer,
+    .path-local-evenements .drawer,
+    .path-local-evenements .drawer-toggles,
+    .path-local-evenements .btn-footer-popover,
+    .path-local-evenements .evt-eventhead .btn {
         /* stylelint-disable-next-line declaration-no-important */
         display: none !important;
     }
-    body.evt-console #page,
-    body.evt-console #page.drawers {
+    body.evt-console.path-local-evenements #page,
+    body.evt-console.path-local-evenements #page.drawers {
         /* stylelint-disable-next-line declaration-no-important */
         margin: 0 !important;
         /* stylelint-disable-next-line declaration-no-important */
         padding: 0 !important;
     }
-    #page.drawers #topofscroll.main-inner:has(.evt-side) {
+    .path-local-evenements #page.drawers #topofscroll.main-inner:has(.evt-side) {
         /* stylelint-disable-next-line declaration-no-important */
         width: 100% !important;
         /* stylelint-disable-next-line declaration-no-important */
         margin: 0 !important;
     }
-    .evt-panel,
-    .evt-stat {
+    .path-local-evenements .evt-panel,
+    .path-local-evenements .evt-stat {
         break-inside: avoid;
         /* stylelint-disable-next-line declaration-no-important */
         box-shadow: none !important;
     }
-    .evt-dash {
+    .path-local-evenements .evt-dash {
         /* stylelint-disable-next-line declaration-no-important */
         display: block !important;
     }

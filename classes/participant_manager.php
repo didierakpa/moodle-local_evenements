@@ -484,11 +484,12 @@ class participant_manager {
                 'note' => \core_text::substr(trim((string) ($data->note ?? '')), 0, 255), 'timecreated' => $now,
             ];
             $ticket->id = $DB->insert_record('local_evenements_ticket', $ticket);
-            $DB->execute(
-                "UPDATE {local_evenements_waitlist} SET status = :booked
-                           WHERE eventid = :e AND status IN ('waiting', 'notified') AND " .
-                $DB->sql_equal('email', ':email', false, false),
-                ['booked' => 'booked', 'e' => $event->id, 'email' => $booking->email]
+            $DB->set_field_select(
+                'local_evenements_waitlist',
+                'status',
+                'booked',
+                "eventid = :e AND status IN ('waiting', 'notified') AND " . $DB->sql_equal('email', ':email', false, false),
+                ['e' => $event->id, 'email' => $booking->email]
             );
             $transaction->allow_commit();
         } finally {

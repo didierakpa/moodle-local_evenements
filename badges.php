@@ -281,7 +281,7 @@ $f1 .= html_writer::div(
     html_writer::tag('button', get_string('add'), ['type' => 'submit', 'class' => 'btn btn-primary']),
     'input-group'
 );
-$roles = ['Organisation', 'Staff', 'Accueil', 'Bénévole', 'Intervenant', 'Presse', 'VIP', 'Sécurité'];
+$roles = array_map('trim', explode(',', get_string('badgeroles', 'local_evenements')));
 $f1 .= html_writer::tag('datalist', implode('', array_map(function ($r) {
     return html_writer::tag('option', '', ['value' => $r]);
 }, $roles)), ['id' => 'evt-roles']);
@@ -292,7 +292,7 @@ $f2 .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey',
 $f2 .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'action', 'value' => 'bulkstaff']);
 $f2 .= html_writer::tag('h3', get_string('badgeaddmany', 'local_evenements'), ['class' => 'h6']);
 $f2 .= html_writer::tag('textarea', '', ['name' => 'bulk', 'rows' => 5, 'class' => 'form-control mb-2',
-    'placeholder' => "Claire MARTIN ; Accueil\nPaul DURAND ; Bénévole\nSophie LEROY", 'aria-label' => get_string(
+    'placeholder' => get_string('badgebulkph', 'local_evenements'), 'aria-label' => get_string(
         'badgeaddmany',
         'local_evenements'
     )]);

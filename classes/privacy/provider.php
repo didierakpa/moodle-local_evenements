@@ -44,6 +44,11 @@ class provider implements
      * @return collection
      */
     public static function get_metadata(collection $collection): collection {
+        $collection->add_database_table('local_evenements_event', [
+            'usermodified' => 'privacy:metadata:event:usermodified',
+            'timemodified' => 'privacy:metadata:event:timemodified',
+        ], 'privacy:metadata:event');
+
         $collection->add_database_table('local_evenements_booking', [
             'userid' => 'privacy:metadata:booking:userid',
             'contactname' => 'privacy:metadata:booking:contactname',
@@ -121,10 +126,11 @@ class provider implements
                             OR EXISTS (SELECT 1 FROM {local_evenements_organiser} o WHERE o.userid = :userid4)
                             OR EXISTS (SELECT 1 FROM {local_evenements_booking} b WHERE b.userid = :userid1)
                             OR EXISTS (SELECT 1 FROM {local_evenements_scanlog} s WHERE s.userid = :userid2)
-                            OR EXISTS (SELECT 1 FROM {local_evenements_changelog} c WHERE c.userid = :userid5))";
+                            OR EXISTS (SELECT 1 FROM {local_evenements_changelog} c WHERE c.userid = :userid5)
+                            OR EXISTS (SELECT 1 FROM {local_evenements_event} e WHERE e.usermodified = :userid6))";
         $contextlist->add_from_sql($sql, ['level' => CONTEXT_SYSTEM, 'userid1' => $userid, 'userid2' => $userid,
             'userid4' => $userid,
-            'userid3' => $userid, 'userid5' => $userid]);
+            'userid3' => $userid, 'userid5' => $userid, 'userid6' => $userid]);
         return $contextlist;
     }
 
@@ -142,6 +148,7 @@ class provider implements
         $userlist->add_from_sql('userid', "SELECT userid FROM {local_evenements_waitlist} WHERE userid > 0", []);
         $userlist->add_from_sql('userid', "SELECT userid FROM {local_evenements_organiser}", []);
         $userlist->add_from_sql('userid', "SELECT userid FROM {local_evenements_changelog} WHERE userid > 0", []);
+        $userlist->add_from_sql('userid', "SELECT usermodified AS userid FROM {local_evenements_event} WHERE usermodified > 0", []);
     }
 
     /**
@@ -232,6 +239,18 @@ class provider implements
             writer::with_context($context)->export_data([$base, 'scans'], (object) ['scans' => $rows]);
         }
 
+        $edited = $DB->get_records('local_evenements_event', ['usermodified' => $userid], 'id ASC');
+        if ($edited) {
+            $rows = [];
+            foreach ($edited as $event) {
+                $rows[] = (object) [
+                    'event' => format_string($event->name),
+                    'timemodified' => userdate($event->timemodified, $dateformat),
+                ];
+            }
+            writer::with_context($context)->export_data([$base, 'editedevents'], (object) ['editedevents' => $rows]);
+        }
+
         $changes = $DB->get_records('local_evenements_changelog', ['userid' => $userid], 'id ASC');
         if ($changes) {
             $rows = [];
@@ -265,6 +284,8 @@ class provider implements
         $DB->delete_records('local_evenements_invitee');
         $DB->delete_records('local_evenements_scanlog');
         $DB->delete_records('local_evenements_changelog');
+        // The events stay, without the name of the last editor.
+        $DB->set_field('local_evenements_event', 'usermodified', 0);
         $DB->delete_records('local_evenements_ticket');
         $DB->delete_records('local_evenements_booking');
     }
@@ -323,5 +344,6 @@ class provider implements
         $DB->delete_records_select('local_evenements_organiser', "userid $insql", $params);
         // The history of the changes stays, without the name of the organiser.
         $DB->set_field_select('local_evenements_changelog', 'userid', 0, "userid $insql", $params);
+        $DB->set_field_select('local_evenements_event', 'usermodified', 0, "usermodified $insql", $params);
     }
 }

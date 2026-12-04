@@ -1,5 +1,13 @@
 # Changes
 
+## 1.1.2 (2026-12-04)
+- Security: the check-in page only shows and validates tickets of the events the user may scan, and its live counters are limited to those events.
+- Privacy: the last editor of an event is declared, exported and anonymised.
+- The print styles apply only to the pages of the plugin.
+- Added the LICENSE file and the Moodle file headers on every source file.
+- Cache definitions and badge role suggestions use language strings.
+- Waiting list updates use `$DB->set_field_select()`.
+
 ## 1.1.1 (2026-11-27)
 - Moodle 5.3 support (tested on Moodle 5.0, 5.1, 5.2 and 5.3).
 - QR codes are now drawn by the plugin: with PHP 8.4 and some OPcache JIT settings, the QR encoder
