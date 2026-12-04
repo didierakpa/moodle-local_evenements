@@ -45,9 +45,14 @@ final class provider_test extends provider_testcase {
 
         // The metadata declare the field.
         $metadata = provider::get_metadata(new \core_privacy\local\metadata\collection('local_evenements'));
-        $tables = array_column($metadata->get_collection(), null, 'name');
-        $this->assertArrayHasKey('local_evenements_event', $tables);
-        $this->assertArrayHasKey('usermodified', $tables['local_evenements_event']->get_privacy_fields());
+        $fields = null;
+        foreach ($metadata->get_collection() as $item) {
+            if ($item->get_name() === 'local_evenements_event') {
+                $fields = $item->get_privacy_fields();
+            }
+        }
+        $this->assertNotNull($fields);
+        $this->assertArrayHasKey('usermodified', $fields);
 
         // The editor has data, another user has none.
         $this->assertContains((int) $context->id, provider::get_contexts_for_userid((int) $editor->id)->get_contextids());
