@@ -55,11 +55,14 @@ final class provider_test extends provider_testcase {
         $this->assertArrayHasKey('usermodified', $fields);
 
         // The editor has data, another user has none.
-        $this->assertContains((int) $context->id, provider::get_contexts_for_userid((int) $editor->id)->get_contextids());
+        $this->assertContains(
+            (int) $context->id,
+            array_map('intval', provider::get_contexts_for_userid((int) $editor->id)->get_contextids())
+        );
         $this->assertEmpty(provider::get_contexts_for_userid((int) $other->id)->get_contextids());
         $userlist = new userlist($context, 'local_evenements');
         provider::get_users_in_context($userlist);
-        $this->assertContains((int) $editor->id, $userlist->get_userids());
+        $this->assertContains((int) $editor->id, array_map('intval', $userlist->get_userids()));
 
         // Export.
         $this->export_context_data_for_user((int) $editor->id, $context, 'local_evenements');
