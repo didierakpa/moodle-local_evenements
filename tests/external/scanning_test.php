@@ -88,7 +88,7 @@ final class scanning_test extends \advanced_testcase {
             scanning::get_offline_tickets((int) $event->id);
             $this->fail('Expected a capability exception');
         } catch (\required_capability_exception $e) {
-            $this->assertStringContainsString('scan', $e->getMessage() . $e->errorcode . ($e->a ?? ''));
+            $this->assertEquals('nopermissions', $e->errorcode);
         }
         $out = scanning::sync_scans([['t' => $ticket->token, 'time' => time()]]);
         $this->assertEquals('forbidden', $out['results'][0]['r']);
