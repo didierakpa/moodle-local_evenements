@@ -1,5 +1,12 @@
 # Changes
 
+## 1.2.0 (2026-12-10)
+- The check-in screens now use Moodle External Services instead of custom AJAX scripts: the offline ticket list and
+  the synchronisation of the Moodle check-in page, and the door app (access code, no Moodle account), which calls
+  login-free external functions. `scandata.php`, `scansync.php` and `operator_api.php` are removed.
+- The door app keeps working offline and installs again from the same address; its cache is renewed automatically.
+- New PHPUnit tests for the external functions (access code, brake on wrong codes, capabilities, offline sync).
+
 ## 1.1.2 (2026-12-04)
 - Security: the check-in page only shows and validates tickets of the events the user may scan, and its live counters are limited to those events.
 - Privacy: the last editor of an event is declared, exported and anonymised.

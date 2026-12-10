@@ -50,6 +50,7 @@ $string['backtodraft'] = 'Back to draft';
 $string['backtoevent'] = 'Back to the event';
 $string['backtoevents'] = 'Back to events';
 $string['backtomanage'] = 'Back to management';
+$string['badcode'] = 'Unknown access code.';
 $string['badgeaddmany'] = 'Add several people (one per line: First LAST ; Role)';
 $string['badgeaddone'] = 'Add a person';
 $string['badgeallcategories'] = 'All categories';
@@ -856,6 +857,7 @@ $string['results'] = 'Results';
 $string['resultsof'] = 'Results: {$a}';
 $string['retentiondays'] = 'Retention period (days)';
 $string['retentiondays_desc'] = 'Bookings, tickets and check logs of an event are deleted automatically this many days after it ends. Use 0 to never delete.';
+$string['revoked'] = 'Access withdrawn or event over.';
 $string['savequestion'] = 'Save the question';
 $string['scan'] = 'Ticket check';
 $string['scancamera'] = 'Scan with the camera';
@@ -953,6 +955,7 @@ $string['ticketword'] = 'ticket(s)';
 $string['timeused'] = 'Entry';
 $string['tokenlabel'] = 'Ticket code (or full address of the QR code)';
 $string['toomany'] = 'You can book at most {$a} ticket(s) at a time.';
+$string['toomanyattempts'] = 'Too many wrong codes. Try again in a few minutes.';
 $string['tpl_forum_categories'] = 'Learner|50
 Partner|20
 Family|10';

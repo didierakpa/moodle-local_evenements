@@ -86,15 +86,28 @@
     function api(action, body, timeout) {
         var ctl = new AbortController();
         var to = setTimeout(function() { ctl.abort(); }, timeout || 7000);
-        return fetch(C.api + '?action=' + action, {
+        var method = 'local_evenements_operator_' + action;
+        var args = Object.assign({code: state.key}, body || {});
+        return fetch(C.api + '?info=' + method, {
             method: 'POST', cache: 'no-store', signal: ctl.signal,
-            headers: {'Content-Type': 'application/json', 'X-Operator-Key': state.key},
-            body: JSON.stringify(body || {})
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify([{index: 0, methodname: method, args: args}])
         }).then(function(r) {
             clearTimeout(to);
-            return r.json().then(function(j) {
-                if (!r.ok) { var e = new Error(j.error || 'http'); e.code = j.error || 'http'; throw e; }
-                return j;
+            return r.json().then(function(list) {
+                var j = Array.isArray(list) ? list[0] : null;
+                if (!r.ok || !j || j.error) {
+                    var code = (j && j.exception && j.exception.errorcode) || 'http';
+                    var e = new Error(code); e.code = code; throw e;
+                }
+                var data = j.data;
+                if (action === 'list') {
+                    // The server sends a list; the app keeps it by token: [name, category, slot, used].
+                    var map = {};
+                    data.tickets.forEach(function(t) { map[t.token] = [t.name, t.cat, t.slot, t.used]; });
+                    data.tickets = map;
+                }
+                return data;
             });
         }, function(err) { clearTimeout(to); throw err; });
     }

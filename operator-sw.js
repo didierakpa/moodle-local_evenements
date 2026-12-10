@@ -15,13 +15,13 @@
 
 /**
  * Service worker of the door app: the application shell stays available without a network.
- * Data requests (operator_api.php) are never cached: the app keeps its own offline list.
+ * Data requests (the service-nologin.php external functions) are never cached: the app keeps its own offline list.
  *
  * @package    local_evenements
  * @copyright  2026 Didier AKPA
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-var CACHE = 'evt-operator-v1';
+var CACHE = 'evt-operator-v2';
 var SHELL = ['operator.php', 'pwa/operator.js', 'pwa/operator.css', 'pwa/icon-192.png', 'pwa/apple-touch-icon.png'];
 
 self.addEventListener('install', function(event) {
@@ -39,7 +39,7 @@ self.addEventListener('activate', function(event) {
 self.addEventListener('fetch', function(event) {
     var req = event.request;
     var url = new URL(req.url);
-    if (req.method !== 'GET' || url.pathname.indexOf('operator_api.php') !== -1) { return; }
+    if (req.method !== 'GET' || url.pathname.indexOf('service-nologin.php') !== -1) { return; }
     var inShell = url.pathname.indexOf('/pwa/') !== -1 || url.pathname.slice(-12) === 'operator.php';
     if (!inShell) { return; }
     // Network first, cache as fallback: the app updates itself when the network is there.

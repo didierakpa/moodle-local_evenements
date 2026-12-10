@@ -50,6 +50,7 @@ $string['backtodraft'] = 'Repasser en brouillon';
 $string['backtoevent'] = 'Retour à l\'événement';
 $string['backtoevents'] = 'Retour aux événements';
 $string['backtomanage'] = 'Retour à la gestion';
+$string['badcode'] = 'Code d’accès inconnu.';
 $string['badgeaddmany'] = 'Ajouter plusieurs personnes (une par ligne : Prénom NOM ; Rôle)';
 $string['badgeaddone'] = 'Ajouter une personne';
 $string['badgeallcategories'] = 'Toutes les catégories';
@@ -856,6 +857,7 @@ $string['results'] = 'Résultats';
 $string['resultsof'] = 'Résultats : {$a}';
 $string['retentiondays'] = 'Durée de conservation (jours)';
 $string['retentiondays_desc'] = 'Les réservations, billets et journaux de contrôle d\'un événement sont supprimés automatiquement ce nombre de jours après sa fin. Mettre 0 pour ne jamais supprimer.';
+$string['revoked'] = 'Accès retiré ou événement terminé.';
 $string['savequestion'] = 'Enregistrer la question';
 $string['scan'] = 'Contrôle des billets';
 $string['scancamera'] = 'Scanner avec la caméra';
@@ -953,6 +955,7 @@ $string['ticketword'] = 'billet(s)';
 $string['timeused'] = 'Entrée';
 $string['tokenlabel'] = 'Code du billet (ou adresse complète du QR code)';
 $string['toomany'] = 'Vous pouvez réserver au maximum {$a} billet(s) à la fois.';
+$string['toomanyattempts'] = 'Trop de codes erronés. Réessayez dans quelques minutes.';
 $string['tpl_forum_categories'] = 'Apprenant|50
 Partenaire|20
 Famille|10';

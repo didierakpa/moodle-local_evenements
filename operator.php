@@ -35,7 +35,7 @@ foreach ($keys as $key) {
     $t[$key] = get_string('op_' . $key, 'local_evenements');
 }
 $cfg = [
-    'api' => ($base . 'operator_api.php'),
+    'api' => (new moodle_url('/lib/ajax/service-nologin.php'))->out(false),
     'sw' => ($base . 'operator-sw.js'),
     'jsqr' => file_exists(__DIR__ . '/pwa/jsqr.min.js') ? ($base . 'pwa/jsqr.min.js') : '',
     't' => $t,

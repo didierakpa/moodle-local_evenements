@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Config from 'core/config';
+import Ajax from 'core/ajax';
 
 const OFFLINE_KEY = 'evt_offline_v1';
 const TOKEN = /[0-9a-f]{40}/i;
@@ -135,7 +135,6 @@ export const initOffline = (texts) => {
     if (!select) {
         return;
     }
-    const base = Config.wwwroot + '/local/evenements/';
     const status = document.getElementById('off-status');
     const result = document.getElementById('off-result');
     const video = document.getElementById('off-video');
@@ -192,20 +191,15 @@ export const initOffline = (texts) => {
     };
 
     document.getElementById('off-download').addEventListener('click', () => {
-        fetch(base + 'scandata.php?id=' + encodeURIComponent(select.value) + '&sesskey=' + Config.sesskey,
-            {credentials: 'same-origin'})
-            .then((response) => {
-                if (!response.ok) {
-                    throw new Error('http');
-                }
-                return response.json();
-            })
+        Ajax.call([{methodname: 'local_evenements_get_offline_tickets', args: {eventid: parseInt(select.value, 10)}}])[0]
             .then((list) => {
-                if (!list.tickets) {
-                    throw new Error('data');
-                }
+                // Kept in the phone as token => [name, category, already used].
+                const tickets = {};
+                list.tickets.forEach((t) => {
+                    tickets[t.token] = [t.name, t.category, t.used];
+                });
                 const data = load();
-                data.events[list.id] = {name: list.name, tickets: list.tickets, time: list.time};
+                data.events[list.id] = {name: list.name, tickets: tickets, time: list.time};
                 save(data);
                 refresh();
                 status.textContent = texts.downloaded + ' ' + status.textContent;
@@ -226,22 +220,8 @@ export const initOffline = (texts) => {
             return;
         }
         const batch = data.queue.slice(0, 500);
-        fetch(base + 'scansync.php?sesskey=' + Config.sesskey, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
-            body: JSON.stringify({scans: batch}),
-        })
-            .then((response) => {
-                if (!response.ok) {
-                    throw new Error('http');
-                }
-                return response.json();
-            })
+        Ajax.call([{methodname: 'local_evenements_sync_scans', args: {scans: batch}}])[0]
             .then((answer) => {
-                if (!answer.results) {
-                    throw new Error('sync');
-                }
                 const conflicts = answer.results.filter((x) => x.r !== 'accepted').length;
                 const fresh = load();
                 fresh.queue = fresh.queue.slice(batch.length);
