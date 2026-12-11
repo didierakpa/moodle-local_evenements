@@ -168,6 +168,7 @@ $string['chooseqty'] = 'Combien de billets souhaitez-vous ?';
 $string['choosesession'] = 'Choisissez votre créneau';
 $string['close'] = 'Fermer';
 $string['closebookings'] = 'Clôturer les réservations';
+$string['collapsemenu'] = 'Réduire le menu';
 $string['complete'] = 'Compléter';
 $string['confirmationbody'] = 'Bonjour {$a->name},
 

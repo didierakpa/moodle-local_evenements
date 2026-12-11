@@ -168,6 +168,7 @@ $string['chooseqty'] = 'How many tickets do you need?';
 $string['choosesession'] = 'Choose your time slot';
 $string['close'] = 'Close';
 $string['closebookings'] = 'Close bookings';
+$string['collapsemenu'] = 'Collapse menu';
 $string['complete'] = 'Complete';
 $string['confirmationbody'] = 'Hello {$a->name},
 

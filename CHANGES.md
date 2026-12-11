@@ -1,5 +1,12 @@
 # Changes
 
+## 1.5.0 (2026-12-11)
+- Event pages: breadcrumb, header with date and tickets, and tabs (Overview, Participants, Ticketing, Questionnaires,
+  Communication, Guest welcome) with a sub-navigation of the pages of each tab. Badges show the number of participants
+  and of people on the waiting list.
+- Main action that follows the page (for example "Add a participant" on the registered people page).
+- The side menu can be collapsed to icons (choice kept in the browser); the event menu moved to the tabs.
+
 ## 1.4.0 (2026-12-11)
 - Organiser space redesigned: key figures as cards with icons, model cards with icons, rounded filters, refined tables
   with a fill gauge per event, readable status badges, framed form sections.

@@ -148,14 +148,6 @@ echo html_writer::tag('p', get_string(
 
 // Toolbar.
 $buttons = '';
-if ($canedit) {
-    $buttons .= html_writer::link(
-        new moodle_url('/local/evenements/participant.php', ['id' => $id]),
-        html_writer::tag('i', '', ['class' => 'fa-solid fa-user-plus me-1', 'aria-hidden' => 'true']) .
-        get_string('participantadd', 'local_evenements'),
-        ['class' => 'btn btn-primary me-2']
-    );
-}
 $buttons .= html_writer::link(
     new moodle_url('/local/evenements/export.php', ['id' => $id]),
     get_string('exportcsv', 'local_evenements'),
@@ -166,18 +158,6 @@ $buttons .= html_writer::link(
         get_string('printsheet', 'local_evenements'),
         ['class' => 'btn btn-secondary me-2', 'target' => '_blank']
     );
-if ($canedit) {
-    $buttons .= html_writer::link(
-        new moodle_url('/local/evenements/moodleimport.php', ['id' => $id]),
-        get_string('mimportmenu', 'local_evenements'),
-        ['class' => 'btn btn-secondary me-2']
-    );
-    $buttons .= html_writer::link(
-        new moodle_url('/local/evenements/import.php', ['id' => $id]),
-        get_string('importguests', 'local_evenements'),
-        ['class' => 'btn btn-secondary me-2']
-    );
-}
 echo html_writer::div($buttons, 'mb-3 evt-toolbar');
 
 // Filters.

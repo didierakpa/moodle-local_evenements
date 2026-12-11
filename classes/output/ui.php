@@ -354,69 +354,6 @@ class ui {
                 'organisers' => ['organisers.php', 'taborganisers', 'user-group', $norg ?: null],
                 'badges' => ['badges.php', 'tabbadges', 'id-badge', null],
             ];
-            $item = function (string $key) use ($links, $u, $id, $active) {
-                [$path, $str, $icon, $badge] = $links[$key];
-                return self::navitem(
-                    $u($path, ['id' => $id]),
-                    get_string($str, 'local_evenements'),
-                    $icon,
-                    $key === $active,
-                    $badge
-                );
-            };
-            $menu .= $item('dashboard');
-            $menu .= $item('report');
-            $menu .= self::navgroup(
-                'ticketing',
-                get_string('navticketing', 'local_evenements'),
-                'ticket',
-                [$item('settings'), $item('sessions')],
-                in_array($active, ['settings', 'sessions'], true)
-            );
-            $menu .= self::navgroup(
-                'guests',
-                get_string('navparticipants', 'local_evenements'),
-                'users',
-                [$islist ? $item('invitees') : '', $item('registrations'), $item('moodleimport'), $item('import'),
-                    self::navitem(
-                        $u('print.php', ['id' => $id]),
-                        get_string('printsheet', 'local_evenements'),
-                        'print',
-                        false,
-                        null,
-                        ['target' => '_blank', 'rel' => 'noopener']
-                    ),
-                    $waiting ? self::navitem(
-                        $u('registrations.php', ['id' => $id]),
-                        get_string('waitlist', 'local_evenements'),
-                        'hourglass-half',
-                        false,
-                        $waiting
-                    ) : ''],
-                in_array($active, ['invitees', 'registrations', 'import', 'moodleimport'], true)
-            );
-            $menu .= self::navgroup(
-                'forms',
-                get_string('navforms', 'local_evenements'),
-                'clipboard-question',
-                [$item('questions'), $item('results')],
-                in_array($active, ['questions', 'results'], true)
-            );
-            $menu .= self::navgroup('comm', get_string('navcomm', 'local_evenements'), 'paper-plane', [$item('message')], false);
-            $menu .= self::navgroup('door', get_string('navdoor', 'local_evenements'), 'door-open', [
-                self::navitem($u('scan.php'), get_string('scan', 'local_evenements'), 'qrcode', false),
-                $item('operators'), $item('organisers'), $item('badges'),
-            ], in_array($active, ['scan', 'operators', 'organisers', 'badges'], true));
-            $menu .= \html_writer::div(get_string('navmore', 'local_evenements'), 'evt-nav-section');
-            $menu .= self::navitem($u('export.php', ['id' => $id]), get_string('exportcsv', 'local_evenements'), 'file-csv', false);
-            $menu .= self::navitem(
-                $u('event.php', ['id' => $id]),
-                get_string('viewpublicpage', 'local_evenements'),
-                'arrow-up-right-from-square',
-                false,
-                null,
-                ['target' => '_blank', 'rel' => 'noopener']
-            );
             foreach ($links as $key => [$path, $str]) {
                 if ($key === 'invitees' && !$islist) {
                     continue;
@@ -462,12 +399,17 @@ class ui {
                 'dark' => get_string('themedark', 'local_evenements'),
             ], JSON_UNESCAPED_UNICODE),
         ]);
+        $collapsebtn = \html_writer::tag('button', self::sicon('angles-left') .
+            \html_writer::span(get_string('collapsemenu', 'local_evenements'), 'evt-nav-label'), [
+            'type' => 'button', 'class' => 'evt-themebtn evt-collapsebtn', 'id' => 'evt-collapsebtn',
+            'title' => get_string('collapsemenu', 'local_evenements'),
+        ]);
         $themejs = \html_writer::tag('script', self::theme_js());
         $aside = \html_writer::tag(
             'aside',
             \html_writer::div($brand . $close, 'evt-side-top') . $search .
             \html_writer::tag('nav', $menu, ['class' => 'evt-nav', 'aria-label' => get_string('eventmenu', 'local_evenements')]) .
-            \html_writer::div($themebtn, 'evt-side-foot'),
+            \html_writer::div($collapsebtn . $themebtn, 'evt-side-foot'),
             ['class' => 'evt-side', 'id' => 'evt-side']
         );
         $mobilebar = \html_writer::div(
@@ -520,6 +462,12 @@ class ui {
             . "b.querySelector('.evt-theme-label').textContent=L[m];"
             . "b.querySelector('i').className='fa-solid fa-'+(m==='dark'?'moon':(m==='light'?'sun':'circle-half-stroke'));}}"
             . "apply(get());mq.addEventListener&&mq.addEventListener('change',function(){apply(get());});"
+            . "var C='evt-collapsed',cb=document.getElementById('evt-collapsebtn');"
+            . "function col(v){document.body.classList.toggle(C,v);if(cb){cb.querySelector('i').className="
+            . "'fa-solid fa-'+(v?'angles-right':'angles-left');}}"
+            . "try{col(localStorage.getItem(C)==='1');}catch(e){}"
+            . "if(cb){cb.addEventListener('click',function(){var v=!document.body.classList.contains(C);col(v);"
+            . "try{localStorage.setItem(C,v?'1':'0');}catch(e){}});}"
             . "var b=document.getElementById('evt-themebtn');if(b){b.addEventListener('click',function(){"
             . "var n={auto:'dark',dark:'light',light:'auto'}[get()];try{localStorage.setItem(K,n);}catch(e){}apply(n);});}})();";
     }
@@ -532,19 +480,120 @@ class ui {
      * @return string
      */
     public static function event_header(\stdClass $event, string $active): string {
-        $status = self::status_badge($event);
+        global $DB;
+        $id = (int) $event->id;
+        $u = function (string $path, array $params = []) use ($id) {
+            return new \moodle_url('/local/evenements/' . $path, ['id' => $id] + $params);
+        };
+        $islist = booking_manager::is_list_event($event);
+        $tickets = booking_manager::count_tickets($id);
+        $waiting = $DB->count_records('local_evenements_waitlist', ['eventid' => $id, 'status' => 'waiting']);
+        // Tabs: each with a label, an icon, a badge and its pages (url and label).
+        $tabs = [
+            'overview' => [get_string('navoverview', 'local_evenements'), 'gauge-high', null, [
+                'dashboard' => [$u('dashboard.php'), get_string('navoverview', 'local_evenements')],
+                'report' => [$u('report.php'), get_string('report', 'local_evenements')],
+            ]],
+            'guests' => [get_string('navparticipants', 'local_evenements'), 'users', $tickets ?: null, [
+                'invitees' => $islist ? [$u('invitees.php'), get_string('tabinvitees', 'local_evenements')] : null,
+                'registrations' => [$u('registrations.php'), get_string('registrations', 'local_evenements')],
+                'moodleimport' => [$u('moodleimport.php'), get_string('mimportmenu', 'local_evenements')],
+                'import' => [$u('import.php'), get_string('importguests', 'local_evenements')],
+            ]],
+            'ticketing' => [get_string('navticketing', 'local_evenements'), 'ticket', null, [
+                'settings' => [$u('edit.php'), get_string('tabsettings', 'local_evenements')],
+                'sessions' => [$u('sessions.php'), get_string('tabsessions', 'local_evenements')],
+            ]],
+            'forms' => [get_string('navforms', 'local_evenements'), 'clipboard-question', null, [
+                'questions' => [$u('questions.php'), get_string('questionnaires', 'local_evenements')],
+                'results' => [$u('results.php'), get_string('results', 'local_evenements')],
+            ]],
+            'comm' => [get_string('navcomm', 'local_evenements'), 'paper-plane', null, [
+                'message' => [$u('message.php'), get_string('sendmessage', 'local_evenements')],
+            ]],
+            'door' => [get_string('navdoor', 'local_evenements'), 'door-open', null, [
+                'operators' => [$u('operators.php'), get_string('taboperators', 'local_evenements')],
+                'organisers' => [$u('organisers.php'), get_string('taborganisers', 'local_evenements')],
+                'badges' => [$u('badges.php'), get_string('tabbadges', 'local_evenements')],
+            ]],
+        ];
+        $activetab = 'overview';
+        $activelabel = '';
+        $tabhtml = '';
+        $subhtml = '';
+        foreach ($tabs as $key => [$label, $icon, $badge, $pages]) {
+            $pages = array_filter($pages);
+            $first = reset($pages);
+            $on = isset($pages[$active]);
+            if ($on) {
+                $activetab = $key;
+                $activelabel = $pages[$active][1];
+                if (count($pages) > 1) {
+                    foreach ($pages as $pkey => [$purl, $plabel]) {
+                        $cls = 'evt-chip' . ($pkey === $active ? ' is-active' : '');
+                        $subhtml .= \html_writer::link($purl, $plabel, [
+                            'class' => $cls, 'aria-current' => $pkey === $active ? 'page' : null,
+                        ]);
+                    }
+                }
+            }
+            $inner = self::sicon($icon) . \html_writer::span($label);
+            if ($badge !== null) {
+                $inner .= \html_writer::span((string) $badge, 'evt-tab-badge');
+            }
+            if ($key === 'guests' && $waiting) {
+                $wtitle = get_string('waitlist', 'local_evenements');
+                $inner .= \html_writer::span((string) $waiting, 'evt-tab-badge is-warn', ['title' => $wtitle]);
+            }
+            $tabhtml .= \html_writer::link(
+                $first[0],
+                $inner,
+                ['class' => 'evt-tab' . ($on ? ' is-active' : ''), 'aria-current' => $on ? 'page' : null]
+            );
+        }
+
+        $crumbs = \html_writer::link(new \moodle_url('/local/evenements/manage.php'), get_string('navevents', 'local_evenements')) .
+            ' › ' . \html_writer::link($u('dashboard.php'), format_string($event->name)) .
+            ($activelabel !== '' ? ' › ' . \html_writer::span($activelabel, 'evt-crumb-now') : '');
+
+        $meta = userdate($event->timestart, get_string('strftimedatefullshort', 'langconfig')) . ' · ' .
+            ($event->capacity ? $tickets . ' / ' . $event->capacity : (string) $tickets) . ' ' .
+            \core_text::strtolower(get_string('statticketsall', 'local_evenements'));
+
+        // Main action of the page.
+        $primary = '';
+        if (booking_manager::can_manage($id)) {
+            $main = [
+                'registrations' => [$u('participant.php'), 'participantadd', 'user-plus'],
+                'invitees' => [$u('participant.php'), 'participantadd', 'user-plus'],
+            ][$active] ?? null;
+            if ($main) {
+                $maintext = self::sicon($main[2]) . get_string($main[1], 'local_evenements');
+                $primary = \html_writer::link($main[0], $maintext, ['class' => 'btn btn-primary evt-mainaction']);
+            }
+        }
         $public = \html_writer::link(
-            new \moodle_url('/local/evenements/event.php', ['id' => $event->id]),
-            get_string('viewpublicpage', 'local_evenements'),
+            new \moodle_url('/local/evenements/event.php', ['id' => $id]),
+            self::sicon('arrow-up-right-from-square') . get_string('viewpublicpage', 'local_evenements'),
             ['class' => 'btn btn-sm btn-outline-secondary', 'target' => '_blank']
         );
 
         return self::console($event, $active) . \html_writer::div(
+            \html_writer::div($crumbs, 'evt-crumbs') .
             \html_writer::div(
-                \html_writer::div(\html_writer::tag('h1', format_string($event->name)) . $status, 'evt-orgtitle') .
-                \html_writer::div($public, 'evt-orgactions'),
+                \html_writer::div(
+                    \html_writer::div(
+                        \html_writer::tag('h1', format_string($event->name)) . self::status_badge($event),
+                        'evt-orgtitle'
+                    ) .
+                    \html_writer::div($meta, 'evt-orgmeta'),
+                    'evt-orgtitlebox'
+                ) .
+                \html_writer::div($primary . $public, 'evt-orgactions'),
                 'evt-orghead'
-            ),
+            ) .
+            \html_writer::div($tabhtml, 'evt-tabbar', ['role' => 'navigation']) .
+            ($subhtml !== '' ? \html_writer::div($subhtml, 'evt-subnav') : ''),
             'evt-org'
         );
     }
