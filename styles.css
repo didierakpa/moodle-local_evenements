@@ -2667,6 +2667,7 @@ body.evt-dark .evt-pal-box li.is-sel {
 body.evt-dark .evt-pagehead h1 {
     color: #f1f5f9;
 }
+
 @media print {
     .evt-side-foot {
         display: none;
@@ -2855,6 +2856,7 @@ body.evt-dark .evt-pagehead h1 {
 .evt-subnav .evt-chip {
     text-decoration: none;
 }
+
 @media (min-width: 992px) {
     body.evt-collapsed.evt-console .evt-side {
         width: 68px;
@@ -2894,6 +2896,7 @@ body.evt-dark .evt-pagehead h1 {
         margin-left: 88px !important;
     }
 }
+
 @media (max-width: 991.98px) {
     .evt-collapsebtn {
         display: none;
@@ -2928,6 +2931,7 @@ body.evt-dark .evt-pagehead h1 {
     border-color: rgba(255, 255, 255, .2);
     background: #161d2b;
 }
+
 @media (min-width: 992px) {
     body.evt-collapsed .evt-side .evt-cta {
         font-size: 0;
