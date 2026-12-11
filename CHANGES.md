@@ -1,5 +1,9 @@
 # Changes
 
+## 1.3.1 (2026-12-11)
+- Door app: QR codes are now read on every browser, including iPhone and Firefox, thanks to the bundled jsQR 1.4.0
+  library (Apache 2.0, declared in thirdpartylibs.xml). It is used only when the browser has no built-in reader.
+
 ## 1.3.0 (2026-12-11)
 - Door app redesigned: new look, light and dark themes following the phone, progress ring, animated result screens,
   viewfinder with scan line, icons.

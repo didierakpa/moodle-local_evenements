@@ -1,0 +1,5 @@
+jsQR 1.4.0 - https://github.com/cozmo/jsQR
+Copyright (c) Cosmo Wright. Licensed under the Apache License, Version 2.0.
+You may obtain a copy of the license at http://www.apache.org/licenses/LICENSE-2.0
+Used unmodified (the file pwa/jsqr.min.js) to read QR codes with the camera on browsers
+without the BarcodeDetector API (iPhone, Firefox).
