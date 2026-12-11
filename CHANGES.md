@@ -1,5 +1,8 @@
 # Changes
 
+## 1.5.3 (2026-12-11)
+- The side menu now fits its content: on phones the drawer no longer stretches to the bottom of the screen.
+
 ## 1.5.2 (2026-12-11)
 - Shorter side menu: tighter spacing, and the collapse and appearance buttons share one row (icons only).
 
