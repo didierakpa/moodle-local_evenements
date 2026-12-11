@@ -27,7 +27,7 @@
     var LS = 'evt_op_v1';
     var $ = function(id) { return document.getElementById(id); };
     var state = load();
-    var camStream = null, camTimer = null, wakeLock = null, last = {t: '', at: 0}, deferredInstall = null;
+    var camStream = null, camMode = 'ticket', camTimer = null, wakeLock = null, last = {t: '', at: 0}, deferredInstall = null;
     var detector = null, canvas = document.createElement('canvas'), ctx2d = canvas.getContext('2d', {willReadFrequently: true});
 
     function load() {
@@ -285,7 +285,13 @@
             document.head.appendChild(s);
         });
     }
-    async function startCamera() {
+    // Access code found in a scanned QR code: the invitation link (...?k=CODE) or the bare code.
+    function loginCodeFrom(raw) {
+        var m = /[?&]k=([A-Za-z0-9-]{8,})/.exec(raw) || /^\s*([A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3})\s*$/.exec(raw);
+        return m ? m[1].toUpperCase() : '';
+    }
+    async function startCamera(mode) {
+        camMode = mode === 'login' ? 'login' : 'ticket';
         var useNative = 'BarcodeDetector' in window;
         var useJs = !useNative && await loadJsQR();
         if ((!useNative && !useJs) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -315,7 +321,13 @@
                     var res = window.jsQR(img.data, img.width, img.height);
                     if (res) { raw = res.data; }
                 }
-                if (raw && extract(raw)) { handle(raw); }
+                if (!raw) { return; }
+                if (camMode === 'login') {
+                    var access = loginCodeFrom(raw);
+                    if (access) { stopCamera(); login(access); }
+                } else if (extract(raw)) {
+                    handle(raw);
+                }
             } catch (e) { /* next frame */ }
         }, 250);
     }
@@ -384,7 +396,8 @@
             show('login');
         }
         $('loginform').addEventListener('submit', function(e) { e.preventDefault(); login($('code').value.trim().toUpperCase()); });
-        $('btnscan').onclick = startCamera;
+        $('btnscan').onclick = function() { startCamera('ticket'); };
+        $('btnloginscan').onclick = function() { startCamera('login'); };
         $('camclose').onclick = stopCamera;
         $('btnsearch').onclick = function() { $('search').classList.remove('hidden'); $('q').value = ''; $('searchlist').innerHTML = ''; $('q').focus(); };
         $('searchclose').onclick = function() { $('search').classList.add('hidden'); };

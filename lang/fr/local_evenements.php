@@ -528,6 +528,7 @@ $string['op_pending'] = '{n} entrée(s) à synchroniser';
 $string['op_recent'] = 'Derniers passages';
 $string['op_revoked'] = 'Accès retiré ou événement terminé.';
 $string['op_scan'] = 'Scanner un billet';
+$string['op_scanlogin'] = 'Scanner le QR code de mon accès';
 $string['op_search'] = 'Chercher un nom';
 $string['op_searchph'] = 'Nom ou prénom';
 $string['op_shortname'] = 'Entrées';

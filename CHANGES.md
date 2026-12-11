@@ -1,5 +1,9 @@
 # Changes
 
+## 1.3.0 (2026-12-11)
+- Door app: a "Scan the QR code of my access" button on the sign-in screen reads the QR code of the invitation
+  (shown in the operators page) with the camera and signs the operator in.
+
 ## 1.2.0 (2026-12-10)
 - The check-in screens now use Moodle External Services instead of custom AJAX scripts: the offline ticket list and
   the synchronisation of the Moodle check-in page, and the door app (access code, no Moodle account), which calls

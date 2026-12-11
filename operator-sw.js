@@ -21,7 +21,7 @@
  * @copyright  2026 Didier AKPA
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-var CACHE = 'evt-operator-v2';
+var CACHE = 'evt-operator-v3';
 var SHELL = ['operator.php', 'pwa/operator.js', 'pwa/operator.css', 'pwa/icon-192.png', 'pwa/apple-touch-icon.png'];
 
 self.addEventListener('install', function(event) {

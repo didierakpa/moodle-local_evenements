@@ -528,6 +528,7 @@ $string['op_pending'] = '{n} entry(ies) to synchronise';
 $string['op_recent'] = 'Latest entries';
 $string['op_revoked'] = 'Access withdrawn or event over.';
 $string['op_scan'] = 'Scan a ticket';
+$string['op_scanlogin'] = 'Scan the QR code of my access';
 $string['op_search'] = 'Search a name';
 $string['op_searchph'] = 'Name or first name';
 $string['op_shortname'] = 'Entrances';
