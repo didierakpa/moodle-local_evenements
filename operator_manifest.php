@@ -37,7 +37,7 @@ echo json_encode([
     'scope' => $base,
     'display' => 'standalone',
     'orientation' => 'portrait',
-    'background_color' => '#f4f6f9',
+    'background_color' => '#f3f5f9',
     'theme_color' => '#1d4e89',
     'icons' => [
         ['src' => $base . 'pwa/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],

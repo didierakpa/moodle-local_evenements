@@ -1,6 +1,10 @@
 # Changes
 
 ## 1.3.0 (2026-12-11)
+- Door app redesigned: new look, light and dark themes following the phone, progress ring, animated result screens,
+  viewfinder with scan line, icons.
+- Sound and vibration on every check-in (different for accepted, already used and refused), with a button to mute.
+- Torch and zoom in the camera view, on the browsers that allow them.
 - Door app: a "Scan the QR code of my access" button on the sign-in screen reads the QR code of the invitation
   (shown in the operators page) with the camera and signs the operator in.
 

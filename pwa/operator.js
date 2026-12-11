@@ -117,6 +117,45 @@
         $('netlabel').textContent = on ? T.online : T.offline;
     }
 
+    // ------------------------------------------------------------------ Sound and vibration.
+    var audioCtx = null, soundOn = true;
+    try { soundOn = localStorage.getItem('evt_op_sound') !== '0'; } catch (e) { /* ignore */ }
+    function unlockAudio() {
+        try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC && !audioCtx) { audioCtx = new AC(); }
+            if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+        } catch (e) { /* ignore */ }
+    }
+    function tone(freq, start, dur, type, vol) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + start;
+        o.type = type || 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol || 0.25, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+    // Entry accepted: short rising double beep. Already used: one middle beep. Refused: low buzz.
+    function feedback(kind) {
+        if (!soundOn) { return; }
+        try {
+            if (navigator.vibrate) {
+                navigator.vibrate(kind === 'ok' ? 60 : (kind === 'warn' ? [80, 60, 80] : [250, 80, 250]));
+            }
+            unlockAudio();
+            if (!audioCtx) { return; }
+            if (kind === 'ok') { tone(880, 0, 0.09, 'sine'); tone(1320, 0.1, 0.14, 'sine'); }
+            else if (kind === 'warn') { tone(600, 0, 0.18, 'triangle'); }
+            else { tone(180, 0, 0.22, 'sawtooth', 0.18); tone(150, 0.26, 0.28, 'sawtooth', 0.18); }
+        } catch (e) { /* ignore */ }
+    }
+    function renderSound() {
+        var b = $('btnsound');
+        b.classList.toggle('off', !soundOn);
+        b.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    }
+
     // ------------------------------------------------------------------ Views.
     function show(view) {
         ['login', 'app'].forEach(function(v) { $(v).classList.toggle('hidden', v !== view); });
@@ -125,7 +164,7 @@
         var c = state.counters || {total: 0, used: 0};
         var pending = state.queue.length;
         $('count').innerHTML = esc(String(c.used)) + ' <small>/ ' + esc(String(c.total)) + '</small>';
-        $('bar').style.width = (c.total ? Math.min(100, Math.round(100 * c.used / c.total)) : 0) + '%';
+        $('ring').style.setProperty('--pct', c.total ? Math.min(100, Math.round(100 * c.used / c.total)) : 0);
         $('syncinfo').textContent = pending ? fmt(T.pending, {n: pending}) : '';
     }
     function renderRecent() {
@@ -152,6 +191,7 @@
         opts = opts || {};
         var el = $('result');
         el.className = kind;
+        feedback(kind);
         $('rticon').textContent = kind === 'ok' ? '✓' : (kind === 'warn' ? '!' : '✕');
         $('rtstate').textContent = title;
         $('rtwho').textContent = who || '';
@@ -275,6 +315,7 @@
         if (camStream) { camStream.getTracks().forEach(function(t) { t.stop(); }); camStream = null; }
         if (wakeLock) { try { wakeLock.release(); } catch (e) { /* ignore */ } wakeLock = null; }
         $('camera').classList.add('hidden');
+        $('camtorch').classList.add('hidden'); $('camtorch').classList.remove('on'); $('camzoom').classList.add('hidden');
     }
     function loadJsQR() {
         return new Promise(function(resolve) {
@@ -290,6 +331,26 @@
         var m = /[?&]k=([A-Za-z0-9-]{8,})/.exec(raw) || /^\s*([A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){3})\s*$/.exec(raw);
         return m ? m[1].toUpperCase() : '';
     }
+    // Torch and zoom, on the browsers that expose them (Chrome on Android).
+    function setupCameraTools() {
+        var track = camStream && camStream.getVideoTracks()[0], caps = {};
+        try { caps = (track && track.getCapabilities && track.getCapabilities()) || {}; } catch (e) { caps = {}; }
+        var torch = $('camtorch'), zoom = $('camzoom');
+        torch.classList.toggle('hidden', !caps.torch);
+        torch.classList.remove('on'); torch.setAttribute('aria-pressed', 'false');
+        torch.onclick = function() {
+            var on = !torch.classList.contains('on');
+            track.applyConstraints({advanced: [{torch: on}]}).then(function() {
+                torch.classList.toggle('on', on); torch.setAttribute('aria-pressed', on ? 'true' : 'false');
+            }).catch(function() { /* not supported after all */ });
+        };
+        var hasZoom = !!(caps.zoom && caps.zoom.max > caps.zoom.min);
+        zoom.classList.toggle('hidden', !hasZoom);
+        if (hasZoom) {
+            zoom.min = caps.zoom.min; zoom.max = caps.zoom.max; zoom.step = caps.zoom.step || 0.1; zoom.value = caps.zoom.min;
+            zoom.oninput = function() { track.applyConstraints({advanced: [{zoom: parseFloat(zoom.value)}]}).catch(function() { /* ignore */ }); };
+        }
+    }
     async function startCamera(mode) {
         camMode = mode === 'login' ? 'login' : 'ticket';
         var useNative = 'BarcodeDetector' in window;
@@ -304,6 +365,7 @@
         video.srcObject = camStream;
         try { await video.play(); } catch (e) { /* autoplay */ }
         $('camera').classList.remove('hidden');
+        setupCameraTools();
         try { if (navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); } } catch (e) { /* ignore */ }
         if (useNative) { detector = detector || new BarcodeDetector({formats: ['qr_code']}); }
         camTimer = setInterval(async function() {
@@ -396,6 +458,13 @@
             show('login');
         }
         $('loginform').addEventListener('submit', function(e) { e.preventDefault(); login($('code').value.trim().toUpperCase()); });
+        document.addEventListener('click', unlockAudio, {once: true});
+        renderSound();
+        $('btnsound').onclick = function() {
+            soundOn = !soundOn; renderSound();
+            try { localStorage.setItem('evt_op_sound', soundOn ? '1' : '0'); } catch (e) { /* ignore */ }
+            if (soundOn) { feedback('ok'); }
+        };
         $('btnscan').onclick = function() { startCamera('ticket'); };
         $('btnloginscan').onclick = function() { startCamera('login'); };
         $('camclose').onclick = stopCamera;
