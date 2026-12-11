@@ -1,5 +1,8 @@
 # Changes
 
+## 1.5.1 (2026-12-11)
+- Phones: the side menu now closes when you choose "Models" (the page only scrolls to the models).
+
 ## 1.5.0 (2026-12-11)
 - Event pages: breadcrumb, header with date and tickets, and tabs (Overview, Participants, Ticketing, Questionnaires,
   Communication, Guest welcome) with a sub-navigation of the pages of each tab. Badges show the number of participants
