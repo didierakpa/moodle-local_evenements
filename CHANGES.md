@@ -1,5 +1,11 @@
 # Changes
 
+## 1.4.0 (2026-12-11)
+- Organiser space redesigned: key figures as cards with icons, model cards with icons, rounded filters, refined tables
+  with a fill gauge per event, readable status badges, framed form sections.
+- Dark theme for the whole console, with a light / dark / automatic switch at the bottom of the side menu (choice
+  kept in the browser; automatic follows the system).
+
 ## 1.3.1 (2026-12-11)
 - Door app: QR codes are now read on every browser, including iPhone and Firefox, thanks to the bundled jsQR 1.4.0
   library (Apache 2.0, declared in thirdpartylibs.xml). It is used only when the browser has no built-in reader.

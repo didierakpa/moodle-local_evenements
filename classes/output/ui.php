@@ -452,10 +452,22 @@ class ui {
         $close = \html_writer::tag('button', self::sicon('xmark'), ['type' => 'button', 'class' => 'evt-side-close',
             'aria-label' => get_string('close', 'local_evenements')]);
 
+        $themebtn = \html_writer::tag('button', self::sicon('circle-half-stroke') .
+            \html_writer::span(get_string('themeauto', 'local_evenements'), 'evt-theme-label'), [
+            'type' => 'button', 'class' => 'evt-themebtn', 'id' => 'evt-themebtn',
+            'title' => get_string('theme', 'local_evenements'),
+            'data-labels' => json_encode([
+                'auto' => get_string('themeauto', 'local_evenements'),
+                'light' => get_string('themelight', 'local_evenements'),
+                'dark' => get_string('themedark', 'local_evenements'),
+            ], JSON_UNESCAPED_UNICODE),
+        ]);
+        $themejs = \html_writer::tag('script', self::theme_js());
         $aside = \html_writer::tag(
             'aside',
             \html_writer::div($brand . $close, 'evt-side-top') . $search .
-            \html_writer::tag('nav', $menu, ['class' => 'evt-nav', 'aria-label' => get_string('eventmenu', 'local_evenements')]),
+            \html_writer::tag('nav', $menu, ['class' => 'evt-nav', 'aria-label' => get_string('eventmenu', 'local_evenements')]) .
+            \html_writer::div($themebtn, 'evt-side-foot'),
             ['class' => 'evt-side', 'id' => 'evt-side']
         );
         $mobilebar = \html_writer::div(
@@ -489,7 +501,27 @@ class ui {
             JSON_UNESCAPED_UNICODE
         )) . '"', $aside);
         $PAGE->requires->js_call_amd('local_evenements/console', 'init');
-        return $aside . $mobilebar . $paletteui;
+        return $aside . $mobilebar . $paletteui . $themejs;
+    }
+
+    /**
+     * Small script of the light / dark / automatic switch of the console (choice kept in the browser).
+     *
+     * @return string
+     */
+    private static function theme_js(): string {
+        return "(function(){var K='evt-theme',h=document.documentElement,mq=window.matchMedia('(prefers-color-scheme: dark)');"
+            . "function get(){try{return localStorage.getItem(K)||'auto';}catch(e){return 'auto';}}"
+            . "function apply(m){var d=m==='dark'||(m==='auto'&&mq.matches);"
+            . "if(d){h.setAttribute('data-bs-theme','dark');}else if(h.getAttribute('data-bs-theme')==='dark'&&h.dataset.evtset){"
+            . "h.setAttribute('data-bs-theme','light');}"
+            . "h.dataset.evtset='1';document.body.classList.toggle('evt-dark',d);"
+            . "var b=document.getElementById('evt-themebtn');if(b){var L=JSON.parse(b.dataset.labels);"
+            . "b.querySelector('.evt-theme-label').textContent=L[m];"
+            . "b.querySelector('i').className='fa-solid fa-'+(m==='dark'?'moon':(m==='light'?'sun':'circle-half-stroke'));}}"
+            . "apply(get());mq.addEventListener&&mq.addEventListener('change',function(){apply(get());});"
+            . "var b=document.getElementById('evt-themebtn');if(b){b.addEventListener('click',function(){"
+            . "var n={auto:'dark',dark:'light',light:'auto'}[get()];try{localStorage.setItem(K,n);}catch(e){}apply(n);});}})();";
     }
 
     /**

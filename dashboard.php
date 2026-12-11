@@ -138,15 +138,20 @@ $figures = [
         $stats->tickets ? get_string('attendancepercent', 'local_evenements', $stats->attendance) : ''],
     [$stats->waiting, get_string('statwaiting', 'local_evenements'), ''],
 ];
-echo html_writer::start_div('evt-stats evt-stats-4');
+echo html_writer::start_div('evt-stats evt-stats-4 evt-kpis');
+$figicons = [['ticket', 'violet'], ['users', 'blue'], ['circle-check', 'green'], ['hourglass-half', 'amber']];
 foreach ($figures as $i => [$value, $label, $hint]) {
+    [$icon, $tone] = $figicons[$i];
+    $glyph = html_writer::tag('i', '', ['class' => 'fa-solid fa-' . $icon, 'aria-hidden' => 'true']);
+    $ico = html_writer::span($glyph, 'evt-stat-ico');
     $bar = ($i === 0 && $stats->fillrate !== null) ? html_writer::div(html_writer::div(
         '',
         'evt-bar-fill',
         ['style' => 'width:' . min(100, $stats->fillrate) . '%']
     ), 'evt-bar mt-2') : '';
-    echo html_writer::div(html_writer::div($value, 'evt-stat-value') . html_writer::div($label, 'evt-stat-label') .
-        ($hint !== '' ? html_writer::div($hint, 'evt-stat-hint') : '') . $bar, 'evt-stat');
+    $txt = html_writer::div($value, 'evt-stat-value') . html_writer::div($label, 'evt-stat-label') .
+        ($hint !== '' ? html_writer::div($hint, 'evt-stat-hint') : '') . $bar;
+    echo html_writer::div($ico . html_writer::div($txt, 'evt-stat-txt'), 'evt-stat evt-tone-' . $tone);
 }
 echo html_writer::end_div();
 

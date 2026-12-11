@@ -169,30 +169,41 @@ foreach ($allevents as $e) {
     $waitingcount += booking_manager::count_waiting((int) $e->id);
 }
 $stats = [
-    [count($allevents), get_string('statevents', 'local_evenements')],
-    [$opencount, get_string('statopen', 'local_evenements')],
-    [$totalbooked, get_string('statticketsall', 'local_evenements')],
-    [$waitingcount, get_string('statwaiting', 'local_evenements')],
+    [count($allevents), get_string('statevents', 'local_evenements'), 'calendar-days', 'blue'],
+    [$opencount, get_string('statopen', 'local_evenements'), 'door-open', 'green'],
+    [$totalbooked, get_string('statticketsall', 'local_evenements'), 'ticket', 'violet'],
+    [$waitingcount, get_string('statwaiting', 'local_evenements'), 'hourglass-half', 'amber'],
 ];
-echo html_writer::start_div('evt-stats');
-foreach ($stats as [$value, $label]) {
-    echo html_writer::div(html_writer::div($value, 'evt-stat-value') . html_writer::div($label, 'evt-stat-label'), 'evt-stat');
+echo html_writer::start_div('evt-stats evt-kpis');
+foreach ($stats as [$value, $label, $icon, $tone]) {
+    $ico = html_writer::tag('i', '', ['class' => 'fa-solid fa-' . $icon, 'aria-hidden' => 'true']);
+    $txt = html_writer::div($value, 'evt-stat-value') . html_writer::div($label, 'evt-stat-label');
+    echo html_writer::div(
+        html_writer::span($ico, 'evt-stat-ico') . html_writer::div($txt, 'evt-stat-txt'),
+        'evt-stat evt-tone-' . $tone
+    );
 }
 echo html_writer::end_div();
 
 if (!$allevents) {
-    echo html_writer::div(html_writer::tag('h2', get_string('noeventsyet', 'local_evenements')) .
+    echo html_writer::div(html_writer::span(html_writer::tag('i', '', ['class' => 'fa-regular fa-calendar-plus',
+        'aria-hidden' => 'true']), 'evt-empty-ico') . html_writer::tag('h2', get_string('noeventsyet', 'local_evenements')) .
         html_writer::tag('p', get_string('noeventshelp', 'local_evenements'), ['class' => 'evt-note']) .
         html_writer::link(
             new moodle_url('/local/evenements/edit.php'),
             '+ ' . get_string('createevent', 'local_evenements'),
             ['class' => 'btn btn-primary btn-lg']
-        ), 'evt-panel text-center py-5');
+        ), 'evt-panel evt-emptystate text-center py-5');
 }
 
 $cards = '';
+$modelicons = ['fa-champagne-glasses', 'fa-graduation-cap', 'fa-people-group', 'fa-door-open', 'fa-microphone-lines',
+    'fa-chalkboard-user'];
+$modeli = 0;
 foreach (\local_evenements\templates::keys() as $key) {
     $cards .= html_writer::div(
+        html_writer::span(html_writer::tag('i', '', ['class' => 'fa-solid ' . $modelicons[$modeli++ % count($modelicons)],
+            'aria-hidden' => 'true']), 'evt-model-ico') .
         html_writer::tag('strong', get_string('tpl_' . $key . '_name', 'local_evenements')) .
         html_writer::div(get_string('tpl_' . $key . '_short', 'local_evenements'), 'evt-note') .
         html_writer::link(
@@ -244,7 +255,12 @@ $table->attributes['class'] = 'evt-table';
 
 foreach ($events as $event) {
     $count = booking_manager::count_tickets((int) $event->id);
-    $booked = $event->capacity ? $count . ' / ' . $event->capacity : (string) $count;
+    $pct = $event->capacity ? min(100, (int) round(100 * $count / max(1, (int) $event->capacity))) : 0;
+    $booked = html_writer::span($event->capacity ? $count . ' / ' . $event->capacity : (string) $count, 'evt-fill-num');
+    if ($event->capacity) {
+        $bar = html_writer::span('', 'evt-fill-bar' . ($pct >= 100 ? ' is-full' : ''), ['style' => 'width:' . $pct . '%']);
+        $booked .= html_writer::div($bar, 'evt-fill', ['role' => 'presentation']);
+    }
 
     $mainlinks = [
         html_writer::link(
@@ -316,7 +332,8 @@ foreach ($events as $event) {
     $table->data[] = [
         html_writer::link(new moodle_url('/local/evenements/dashboard.php', ['id' => $event->id]), format_string($event->name), [
             'class' => 'evt-name']),
-        userdate($event->timestart, get_string('strftimedatefullshort', 'langconfig')),
+        html_writer::span(\local_evenements\output\ui::icon('calendar') .
+            userdate($event->timestart, get_string('strftimedatefullshort', 'langconfig')), 'evt-datecell'),
         \local_evenements\output\ui::status_badge($event),
         $booked,
         html_writer::div(implode('', $links), 'd-flex flex-wrap gap-1'),
