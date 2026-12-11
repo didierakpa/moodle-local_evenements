@@ -73,3 +73,4 @@ dialog { border: 0; border-radius: 1rem; padding: 1.25rem; max-width: 92vw; }
 .toast { position: fixed; left: 1rem; right: 1rem; bottom: calc(env(safe-area-inset-bottom) + 1rem); background: #222; color: #fff; padding: .8rem 1rem; border-radius: .8rem; z-index: 40; text-align: center; }
 
 .overlay { position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow: auto; padding: 1rem; padding-top: calc(env(safe-area-inset-top) + 1rem); }
+#btnloginscan { margin-top: .75rem; }
