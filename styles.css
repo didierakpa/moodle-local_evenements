@@ -2940,3 +2940,35 @@ body.evt-dark .evt-pagehead h1 {
         font-size: 1rem;
     }
 }
+
+/* ===== 1.5.2 — compact side menu ===== */
+.evt-side .evt-nav-item,
+.evt-side .evt-nav-group-title {
+    padding-top: .42rem;
+    padding-bottom: .42rem;
+}
+.evt-side .evt-cta {
+    margin-bottom: .6rem;
+    padding: .5rem .8rem;
+}
+.evt-side .evt-nav-section {
+    margin-top: .5rem;
+    margin-bottom: .1rem;
+}
+.evt-side-foot {
+    display: flex;
+    gap: .4rem;
+    padding-top: .6rem;
+}
+.evt-side-foot .evt-themebtn {
+    flex: 1;
+    justify-content: center;
+    padding: .45rem 0;
+}
+.evt-side-foot .evt-theme-label,
+.evt-side-foot .evt-collapsebtn .evt-nav-label {
+    display: none;
+}
+body.evt-collapsed .evt-side-foot {
+    flex-direction: column;
+}

@@ -1,5 +1,8 @@
 # Changes
 
+## 1.5.2 (2026-12-11)
+- Shorter side menu: tighter spacing, and the collapse and appearance buttons share one row (icons only).
+
 ## 1.5.1 (2026-12-11)
 - Phones: the side menu now closes when you choose "Models" (the page only scrolls to the models).
 
