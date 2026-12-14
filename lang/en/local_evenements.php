@@ -414,7 +414,7 @@ $string['maxperbooking'] = 'Maximum number of tickets per booking';
 $string['maxperperson'] = 'Maximum number of tickets per person';
 $string['maxperperson_help'] = 'Total active tickets one person (same contact e-mail address, or same Moodle account) can hold for this event, across all bookings. Cancelled tickets do not count. 0 = no limit. This applies in addition to the per-booking maximum.';
 $string['menuentry'] = 'Main menu entries';
-$string['menuentry_desc'] = 'While the plugin is being developed, keep "Managers only". "Everybody" shows "Events" to all visitors. The pages stay reachable by their address while events are published: keep events as drafts to hide them.';
+$string['menuentry_desc'] = 'Choose who sees the "Events" entry in the main menu. "Everybody" shows it to all visitors; "Managers only" keeps it for the organising team. Hiding the entry does not block the pages of published events, which remain reachable by their address; events kept as drafts stay hidden.';
 $string['menuentry_everyone'] = 'Everybody';
 $string['menuentry_managers'] = 'Managers only';
 $string['menuentry_none'] = 'None';

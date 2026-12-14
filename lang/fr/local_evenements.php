@@ -414,7 +414,7 @@ $string['maxperbooking'] = 'Nombre maximum de billets par réservation';
 $string['maxperperson'] = 'Nombre maximum de billets par personne';
 $string['maxperperson_help'] = 'Total de billets actifs qu\'une même personne (même adresse e-mail de contact, ou même compte Moodle) peut détenir pour cet événement, toutes réservations confondues. Les billets annulés ne comptent pas. 0 = pas de limite. Cette limite s\'ajoute au maximum par réservation.';
 $string['menuentry'] = 'Entrées dans le menu principal';
-$string['menuentry_desc'] = 'Pendant le développement, laissez « Gestionnaires seulement ». « Tout le monde » affiche « Événements » à tous les visiteurs. Les pages restent accessibles par leur adresse tant que les événements sont publiés : gardez-les en brouillon pour les cacher.';
+$string['menuentry_desc'] = 'Choisissez qui voit l\'entrée « Événements » du menu principal. « Tout le monde » l\'affiche à tous les visiteurs ; « Gestionnaires seulement » la réserve à l\'équipe organisatrice. Masquer l\'entrée ne bloque pas les pages des événements publiés, qui restent accessibles par leur adresse ; les événements en brouillon restent cachés.';
 $string['menuentry_everyone'] = 'Tout le monde';
 $string['menuentry_managers'] = 'Gestionnaires seulement';
 $string['menuentry_none'] = 'Aucune';

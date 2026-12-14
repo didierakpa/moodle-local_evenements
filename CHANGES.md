@@ -1,5 +1,8 @@
 # Changes
 
+## 1.5.4 (2026-12-14)
+- Reworded the help text of the "Events" main menu entry setting for the published plugin (the entry can still be shown to everybody or kept for managers).
+
 ## 1.5.3 (2026-12-11)
 - The side menu now fits its content: on phones the drawer no longer stretches to the bottom of the screen.
 

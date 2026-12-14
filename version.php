@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_evenements';
-$plugin->version   = 2026121107;
+$plugin->version   = 2026121401;
 $plugin->requires  = 2025041400; // Moodle 5.0 or later.
 $plugin->supported = [500, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.5.3';
+$plugin->release   = '1.5.4';
