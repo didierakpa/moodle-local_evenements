@@ -2977,11 +2977,11 @@ body.evt-collapsed .evt-side-foot {
 .evt-side-foot {
     margin-top: 0;
 }
+
 @media (max-width: 991.98px) {
     body.evt-console .evt-side {
         bottom: auto;
         height: auto;
-        max-height: 100vh;
         max-height: 100dvh;
         border-radius: 0 0 18px 0;
     }

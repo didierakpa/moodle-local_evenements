@@ -1,5 +1,8 @@
 # Changes
 
+## 1.5.5 (2026-12-18)
+- Style check fixes (no change of behaviour).
+
 ## 1.5.4 (2026-12-14)
 - Reworded the help text of the "Events" main menu entry setting for the published plugin (the entry can still be shown to everybody or kept for managers).
 
