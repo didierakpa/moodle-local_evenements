@@ -1050,28 +1050,46 @@ class booking_manager {
     }
 
     /**
-     * Send the reminder to the bookings of events that start soon (once per booking).
+     * Send the reminders to the bookings of events that start soon (once per booking and per reminder):
+     * the "hours before" reminder and, when set, the earlier "days before" one.
      *
      * @return int Number of e-mails sent
      */
     public static function send_due_reminders(): int {
-        global $DB;
         $hours = get_config('local_evenements', 'reminderhours');
         $hours = ($hours === false || $hours === '') ? 24 : (int) $hours;
-        if ($hours <= 0) {
-            return 0;
+        $days = (int) get_config('local_evenements', 'reminderdays');
+        $sent = 0;
+        if ($days > 0) {
+            $sent += self::send_reminder_batch($days * DAYSECS, 'reminder2sent', max(0, $hours) * HOURSECS);
         }
+        if ($hours > 0) {
+            $sent += self::send_reminder_batch($hours * HOURSECS, 'remindersent');
+        }
+        return $sent;
+    }
+
+    /**
+     * Send one reminder to the active bookings of the events starting within a delay.
+     *
+     * @param int $delay Seconds before the start
+     * @param string $field Booking field remembering that the reminder was sent
+     * @param int $mindelay Events starting sooner than this are left to the short reminder
+     * @return int Number of e-mails sent
+     */
+    protected static function send_reminder_batch(int $delay, string $field, int $mindelay = 0): int {
+        global $DB;
         $now = time();
         $events = $DB->get_records_select(
             'local_evenements_event',
             'status = :s AND timestart > :now AND timestart <= :limit',
-            ['s' => self::STATUS_OPEN, 'now' => $now, 'limit' => $now + $hours * HOURSECS]
+            ['s' => self::STATUS_OPEN, 'now' => $now + $mindelay, 'limit' => $now + $delay]
         );
         $sent = 0;
         foreach ($events as $event) {
             $bookings = $DB->get_records(
                 'local_evenements_booking',
-                ['eventid' => $event->id, 'status' => 'active', 'remindersent' => 0]
+                ['eventid' => $event->id, 'status' => 'active', $field => 0]
             );
             foreach ($bookings as $booking) {
                 $a = (object) [
@@ -1083,7 +1101,11 @@ class booking_manager {
                     'url' => self::booking_url($booking)->out(false),
                 ];
                 // Marked first: a failing mail server must not cause the same mail to be sent again and again.
-                $DB->set_field('local_evenements_booking', 'remindersent', $now, ['id' => $booking->id]);
+                $DB->set_field('local_evenements_booking', $field, $now, ['id' => $booking->id]);
+                if ($field === 'remindersent') {
+                    // The short reminder replaces the long one when both fall in the same run.
+                    $DB->set_field('local_evenements_booking', 'reminder2sent', $now, ['id' => $booking->id]);
+                }
                 try {
                     if (
                         self::send_text(
@@ -1097,6 +1119,60 @@ class booking_manager {
                     }
                 } catch (\Throwable $e) {
                     debugging('local_evenements: reminder failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
+                }
+            }
+        }
+        return $sent;
+    }
+
+    /**
+     * Send a thank-you e-mail after the event to the bookings with at least one ticket checked in
+     * (once per booking; events with an "after" survey are skipped: the survey e-mail already thanks).
+     *
+     * @return int Number of e-mails sent
+     */
+    public static function send_due_thanks(): int {
+        global $DB;
+        if (!get_config('local_evenements', 'thanksemail')) {
+            return 0;
+        }
+        $now = time();
+        $sql = "SELECT *
+                  FROM {local_evenements_event}
+                 WHERE status IN (:s1, :s2)
+                       AND (CASE WHEN timeend > 0 THEN timeend ELSE timestart + :span END) < :now
+                       AND (CASE WHEN timeend > 0 THEN timeend ELSE timestart + :span2 END) > :oldest";
+        $events = $DB->get_records_sql($sql, ['s1' => self::STATUS_OPEN, 's2' => self::STATUS_CLOSED,
+            'span' => 4 * HOURSECS, 'span2' => 4 * HOURSECS, 'now' => $now, 'oldest' => $now - 7 * DAYSECS]);
+        $sent = 0;
+        foreach ($events as $event) {
+            if (get_config('local_evenements', 'surveyemail') && self::get_questions((int) $event->id, 'after')) {
+                continue;
+            }
+            $bookings = $DB->get_records_sql(
+                "SELECT b.*
+                  FROM {local_evenements_booking} b
+                 WHERE b.eventid = :e AND b.status = 'active' AND b.thankssent = 0
+                       AND EXISTS (SELECT 1 FROM {local_evenements_ticket} t
+                                    WHERE t.bookingid = b.id AND t.status = :used)",
+                ['e' => $event->id, 'used' => self::TICKET_USED]
+            );
+            foreach ($bookings as $booking) {
+                $a = (object) ['name' => $booking->contactname, 'eventname' => format_string($event->name)];
+                $DB->set_field('local_evenements_booking', 'thankssent', $now, ['id' => $booking->id]);
+                try {
+                    if (
+                        self::send_text(
+                            $booking->email,
+                            $booking->contactname,
+                            get_string('thankssubject', 'local_evenements', $a),
+                            get_string('thanksbody', 'local_evenements', $a)
+                        )
+                    ) {
+                        $sent++;
+                    }
+                } catch (\Throwable $e) {
+                    debugging('local_evenements: thank-you e-mail failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
                 }
             }
         }

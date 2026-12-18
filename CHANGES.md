@@ -1,5 +1,11 @@
 # Changes
 
+## 1.6.0 (2026-12-19)
+- Early reminder e-mail (setting "days before", for example 7) in addition to the reminder sent a few hours before; an event that is already close only gets the short one.
+- Optional thank-you e-mail after the event for people who were checked in (not sent when the survey e-mail is used).
+- Door app: "Fast mode" (short confirmation between tickets) and a live entry counter on the camera screen.
+- Public page: monthly calendar view next to the list, and a calendar feed (.ics) of all upcoming events.
+
 ## 1.5.5 (2026-12-18)
 - Style check fixes (no change of behaviour).
 

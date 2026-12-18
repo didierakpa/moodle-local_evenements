@@ -81,6 +81,21 @@ if ($hassiteconfig) {
             PARAM_INT
         ));
 
+        $settings->add(new admin_setting_configtext(
+            'local_evenements/reminderdays',
+            get_string('reminderdays', 'local_evenements'),
+            get_string('reminderdays_desc', 'local_evenements'),
+            0,
+            PARAM_INT
+        ));
+
+        $settings->add(new admin_setting_configcheckbox(
+            'local_evenements/thanksemail',
+            get_string('thanksemail', 'local_evenements'),
+            get_string('thanksemail_desc', 'local_evenements'),
+            0
+        ));
+
         $settings->add(new admin_setting_configcheckbox(
             'local_evenements/surveyemail',
             get_string('surveyemail', 'local_evenements'),

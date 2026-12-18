@@ -509,6 +509,7 @@ $string['op_confirmmanual'] = 'Validate the entry of {name}?';
 $string['op_conflicts'] = '{n} already used elsewhere';
 $string['op_entries'] = 'entries';
 $string['op_errnet'] = 'No network: the first sign-in needs internet.';
+$string['op_fast'] = 'Fast mode';
 $string['op_install'] = 'Install the app';
 $string['op_ioshint'] = 'On iPhone: tap the Share button then "Add to Home Screen" to install the app.';
 $string['op_login'] = 'Sign in';
@@ -821,6 +822,8 @@ Remember to show the QR code of each ticket at the entrance. Find your tickets w
 {$a->url}
 
 Cannot come? Cancel your tickets with the same link: the place will be offered to someone on the waiting list.';
+$string['reminderdays'] = 'Early reminder (days before)';
+$string['reminderdays_desc'] = 'An extra reminder e-mail is sent this many days before the start (for example 7). 0 = none.';
 $string['reminderhours'] = 'Reminder before the event (hours)';
 $string['reminderhours_desc'] = 'A reminder e-mail is sent to each active booking this many hours before the start. 0 = no reminder.';
 $string['remindersubject'] = 'Reminder: {$a->eventname}';
@@ -913,6 +916,7 @@ $string['statwaiting'] = 'On the waiting list';
 $string['stepchoose'] = 'Tickets';
 $string['stepdone'] = 'Confirmation';
 $string['stepguests'] = 'Guests';
+$string['subscribecalendar'] = 'Add to my calendar (.ics)';
 $string['surveybody'] = 'Hello {$a->name},
 
 Thank you for coming to "{$a->eventname}". Could you take two minutes to give us your feedback?
@@ -930,6 +934,12 @@ $string['taboperators'] = 'Operators';
 $string['taborganisers'] = 'Team';
 $string['tabsessions'] = 'Time slots';
 $string['tabsettings'] = 'Event settings';
+$string['thanksbody'] = 'Hello {$a->name},
+
+Thank you for coming to "{$a->eventname}". We hope you enjoyed it and hope to see you again soon!';
+$string['thanksemail'] = 'Send a thank-you e-mail after the event';
+$string['thanksemail_desc'] = 'After the event, thanks the bookings with at least one ticket checked in (once). Not sent when the survey e-mail is used for the event.';
+$string['thankssubject'] = 'Thank you for coming to "{$a->eventname}"';
 $string['theme'] = 'Appearance';
 $string['themeauto'] = 'Automatic';
 $string['themedark'] = 'Dark';
@@ -1012,6 +1022,8 @@ $string['type_multichoice'] = 'Multiple choice';
 $string['type_text'] = 'Short text';
 $string['usemodel'] = 'Use this model';
 $string['validateentry'] = 'Validate entry';
+$string['viewlist'] = 'List';
+$string['viewmonth'] = 'Month';
 $string['viewpublicpage'] = 'View public page';
 $string['waitlist'] = 'Waiting list';
 $string['waitlistbooknow'] = 'Book now';

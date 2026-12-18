@@ -100,7 +100,9 @@
     <video id="video" playsinline muted></video>
     <div class="frame"><i></i><i></i><i></i><i></i><b></b></div>
     <div class="hint">{{#str}}op_camhint, local_evenements{{/str}}</div>
+    <div class="camcount" aria-live="polite"><b id="camcount">0</b> <small id="camtotal"></small></div>
     <div class="tools">
+        <button class="btn fastbtn" id="camfast" type="button" aria-pressed="false">{{#str}}op_fast, local_evenements{{/str}}</button>
         <button class="iconbtn hidden" id="camtorch" type="button" aria-pressed="false" aria-label="{{#str}}op_torch, local_evenements{{/str}}" title="{{#str}}op_torch, local_evenements{{/str}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1.5 5h-5L8 3Z"/><path d="M9.5 8v11a2.5 2.5 0 0 0 5 0V8"/><path d="M12 11v3"/></svg></button>
         <input type="range" id="camzoom" class="hidden" aria-label="{{#str}}op_zoom, local_evenements{{/str}}">
     </div>

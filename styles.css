@@ -2986,3 +2986,82 @@ body.evt-collapsed .evt-side-foot {
         border-radius: 0 0 18px 0;
     }
 }
+
+/* 1.6 : calendar view */
+.path-local-evenements .evt-viewswitch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.path-local-evenements .evt-calnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .75rem;
+    text-transform: capitalize;
+}
+
+.path-local-evenements table.evt-cal {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.path-local-evenements table.evt-cal th {
+    padding: .4rem;
+    text-align: center;
+    font-size: .8rem;
+    text-transform: uppercase;
+    color: #6a7380;
+}
+
+.path-local-evenements table.evt-cal td {
+    height: 6rem;
+    padding: .3rem;
+    vertical-align: top;
+    border: 1px solid #e3e7ec;
+    font-size: .8rem;
+    overflow: hidden;
+}
+
+.path-local-evenements table.evt-cal td.evt-cal-empty {
+    background: #f6f8fa;
+}
+
+.path-local-evenements table.evt-cal td.is-today {
+    background: #eef5ff;
+}
+
+.path-local-evenements .evt-cal-day {
+    display: block;
+    font-weight: 600;
+    margin-bottom: .2rem;
+}
+
+.path-local-evenements .evt-cal-event {
+    display: block;
+    margin-bottom: .2rem;
+    padding: .15rem .35rem;
+    border-radius: .35rem;
+    background: #1d4e89;
+    color: #fff;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.path-local-evenements .evt-cal-event:hover {
+    color: #fff;
+    text-decoration: none;
+    background: #163b69;
+}
+
+@media (max-width: 767px) {
+    .path-local-evenements table.evt-cal td {
+        height: 4rem;
+        font-size: .7rem;
+    }
+}

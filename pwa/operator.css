@@ -112,3 +112,8 @@ dialog { border: 0; border-radius: 1.2rem; padding: 1.25rem; max-width: 92vw; ba
 .toast { position: fixed; left: 1rem; right: 1rem; bottom: calc(env(safe-area-inset-bottom) + 1rem); background: rgba(24, 30, 38, .92); color: #fff; padding: .85rem 1.1rem; border-radius: 1rem; z-index: 40; text-align: center; backdrop-filter: blur(8px); box-shadow: var(--shadow); }
 .overlay { position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow: auto; padding: 1rem; padding-top: calc(env(safe-area-inset-top) + 1rem); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+#camera .camcount { position: absolute; top: calc(env(safe-area-inset-top) + 1rem); right: 1rem; padding: .35rem .8rem; border-radius: 2rem; background: rgba(0, 0, 0, .6); color: #fff; font-size: 1.3rem; backdrop-filter: blur(6px); }
+#camera .camcount small { opacity: .7; font-size: .9rem; }
+#camera .fastbtn { background: rgba(0, 0, 0, .55); color: #fff; border: 1px solid rgba(255, 255, 255, .4); padding: .5rem 1rem; }
+#camera .fastbtn.on { background: #1f9d55; border-color: #1f9d55; }

@@ -41,6 +41,8 @@ class send_notices extends \core\task\scheduled_task {
     public function execute(): void {
         $reminders = booking_manager::send_due_reminders();
         $surveys = booking_manager::send_due_surveys();
-        mtrace('local_evenements: ' . $reminders . ' reminder(s) and ' . $surveys . ' survey e-mail(s) sent.');
+        $thanks = booking_manager::send_due_thanks();
+        mtrace('local_evenements: ' . $reminders . ' reminder(s), ' . $surveys . ' survey e-mail(s) and ' .
+            $thanks . ' thank-you e-mail(s) sent.');
     }
 }

@@ -47,6 +47,50 @@ if (!$events) {
     echo $OUTPUT->notification(get_string('noevents', 'local_evenements'), \core\output\notification::NOTIFY_INFO);
 }
 
+$view = optional_param('view', 'list', PARAM_ALPHA) === 'month' ? 'month' : 'list';
+$today = usergetdate(time());
+$year = optional_param('y', $today['year'], PARAM_INT);
+$month = optional_param('m', $today['mon'], PARAM_INT);
+if ($events && !optional_param('m', 0, PARAM_INT)) {
+    // Open the calendar on the month of the next event.
+    $next = usergetdate((int) reset($events)->timestart);
+    $year = $next['year'];
+    $month = $next['mon'];
+}
+$month = min(12, max(1, $month));
+$year = min(2100, max(2000, $year));
+$base = new moodle_url('/local/evenements/index.php');
+$switch = html_writer::link($base, get_string('viewlist', 'local_evenements'), [
+    'class' => 'btn btn-sm ' . ($view === 'list' ? 'btn-primary' : 'btn-outline-secondary')]) .
+    html_writer::link(new moodle_url($base, ['view' => 'month']), get_string('viewmonth', 'local_evenements'), [
+    'class' => 'btn btn-sm ' . ($view === 'month' ? 'btn-primary' : 'btn-outline-secondary')]) .
+    ($events ? html_writer::link(
+        new moodle_url('/local/evenements/feed.php'),
+        get_string('subscribecalendar', 'local_evenements'),
+        ['class' => 'btn btn-sm btn-outline-secondary']
+    ) : '');
+echo html_writer::div($switch, 'evt-viewswitch');
+
+if ($view === 'month') {
+    $prev = make_timestamp($year, $month - 1, 1);
+    $nextm = make_timestamp($year, $month + 1, 1);
+    $prevurl = new moodle_url($base, ['view' => 'month', 'y' => (int) date('Y', $prev), 'm' => (int) date('n', $prev)]);
+    $nexturl = new moodle_url($base, ['view' => 'month', 'y' => (int) date('Y', $nextm), 'm' => (int) date('n', $nextm)]);
+    echo html_writer::div(
+        html_writer::link($prevurl, '‹', ['class' => 'btn btn-sm btn-outline-secondary', 'aria-label' => get_string('previous')]) .
+        html_writer::tag('strong', userdate(make_timestamp($year, $month, 1, 12), '%B %Y')) .
+        html_writer::link($nexturl, '›', ['class' => 'btn btn-sm btn-outline-secondary', 'aria-label' => get_string('next')]),
+        'evt-calnav'
+    );
+    echo \local_evenements\calendar_view::render_month($events, $year, $month);
+    echo html_writer::div(html_writer::link(
+        new moodle_url('/local/evenements/mytickets.php'),
+        get_string('findmytickets', 'local_evenements')
+    ), 'mt-4');
+    echo $OUTPUT->footer();
+    exit;
+}
+
 echo html_writer::start_div('evt-grid');
 foreach ($events as $event) {
     $url = new moodle_url('/local/evenements/event.php', ['id' => $event->id]);

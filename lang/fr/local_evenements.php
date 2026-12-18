@@ -509,6 +509,7 @@ $string['op_confirmmanual'] = 'Valider l\'entrée de {name} ?';
 $string['op_conflicts'] = '{n} déjà utilisé(s) ailleurs';
 $string['op_entries'] = 'entrées';
 $string['op_errnet'] = 'Pas de réseau : la première connexion nécessite internet.';
+$string['op_fast'] = 'Mode rapide';
 $string['op_install'] = 'Installer l\'application';
 $string['op_ioshint'] = 'Sur iPhone : touchez le bouton Partager puis « Sur l\'écran d\'accueil » pour installer l\'application.';
 $string['op_login'] = 'Se connecter';
@@ -821,6 +822,8 @@ Pensez à présenter le QR code de chaque billet à l\'entrée. Retrouvez vos bi
 {$a->url}
 
 Vous ne pourrez pas venir ? Annulez vos billets depuis ce même lien : la place sera proposée à une personne en liste d\'attente.';
+$string['reminderdays'] = 'Rappel anticipé (jours avant)';
+$string['reminderdays_desc'] = 'Un rappel supplémentaire est envoyé ce nombre de jours avant le début (par exemple 7). 0 = aucun.';
 $string['reminderhours'] = 'Rappel avant l\'événement (heures)';
 $string['reminderhours_desc'] = 'Un e-mail de rappel est envoyé à chaque réservation active ce nombre d\'heures avant le début. 0 = pas de rappel.';
 $string['remindersubject'] = 'Rappel : {$a->eventname}';
@@ -913,6 +916,7 @@ $string['statwaiting'] = 'En liste d\'attente';
 $string['stepchoose'] = 'Billets';
 $string['stepdone'] = 'Confirmation';
 $string['stepguests'] = 'Invités';
+$string['subscribecalendar'] = 'Ajouter à mon agenda (.ics)';
 $string['surveybody'] = 'Bonjour {$a->name},
 
 Merci d\'être venu à « {$a->eventname} ». Pouvez-vous prendre deux minutes pour nous donner votre avis ?
@@ -930,6 +934,12 @@ $string['taboperators'] = 'Opérateurs';
 $string['taborganisers'] = 'Équipe';
 $string['tabsessions'] = 'Créneaux';
 $string['tabsettings'] = 'Réglages de l\'événement';
+$string['thanksbody'] = 'Bonjour {$a->name},
+
+Merci d\'être venu à « {$a->eventname} ». Nous espérons que cela vous a plu et nous serons ravis de vous revoir bientôt !';
+$string['thanksemail'] = 'Envoyer un message de remerciement après l\'événement';
+$string['thanksemail_desc'] = 'Après l\'événement, remercie les réservations dont au moins un billet a été validé (une seule fois). Non envoyé quand l\'e-mail d\'enquête est utilisé pour l\'événement.';
+$string['thankssubject'] = 'Merci de votre venue à « {$a->eventname} »';
 $string['theme'] = 'Apparence';
 $string['themeauto'] = 'Automatique';
 $string['themedark'] = 'Sombre';
@@ -1013,6 +1023,8 @@ $string['type_multichoice'] = 'Choix multiples';
 $string['type_text'] = 'Texte court';
 $string['usemodel'] = 'Utiliser ce modèle';
 $string['validateentry'] = 'Valider l\'entrée';
+$string['viewlist'] = 'Liste';
+$string['viewmonth'] = 'Mois';
 $string['viewpublicpage'] = 'Voir la page publique';
 $string['waitlist'] = 'Liste d\'attente';
 $string['waitlistbooknow'] = 'Réserver maintenant';

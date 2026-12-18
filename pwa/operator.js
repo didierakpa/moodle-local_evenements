@@ -118,6 +118,8 @@
     }
 
     // ------------------------------------------------------------------ Sound and vibration.
+    var fastOn = false;
+    try { fastOn = localStorage.getItem('evt_op_fast') === '1'; } catch (e) { /* ignore */ }
     var audioCtx = null, soundOn = true;
     try { soundOn = localStorage.getItem('evt_op_sound') !== '0'; } catch (e) { /* ignore */ }
     function unlockAudio() {
@@ -165,6 +167,8 @@
         var pending = state.queue.length;
         $('count').innerHTML = esc(String(c.used)) + ' <small>/ ' + esc(String(c.total)) + '</small>';
         $('ring').style.setProperty('--pct', c.total ? Math.min(100, Math.round(100 * c.used / c.total)) : 0);
+        $('camcount').textContent = String(c.used);
+        $('camtotal').textContent = '/ ' + c.total;
         $('syncinfo').textContent = pending ? fmt(T.pending, {n: pending}) : '';
     }
     function renderRecent() {
@@ -210,7 +214,7 @@
         el.classList.remove('hidden');
         feedback(kind);
         clearTimeout(showResult.timer);
-        if (kind === 'ok') { showResult.timer = setTimeout(closeResult, 2200); }
+        if (kind === 'ok') { showResult.timer = setTimeout(closeResult, fastOn ? 700 : 2200); }
     }
     function closeResult() { clearTimeout(showResult.timer); $('result').classList.add('hidden'); }
 
@@ -366,6 +370,14 @@
         try { await video.play(); } catch (e) { /* autoplay */ }
         $('camera').classList.remove('hidden');
         setupCameraTools();
+        var fast = $('camfast');
+        fast.classList.toggle('on', fastOn); fast.setAttribute('aria-pressed', fastOn ? 'true' : 'false');
+        fast.onclick = function() {
+            fastOn = !fastOn;
+            try { localStorage.setItem('evt_op_fast', fastOn ? '1' : '0'); } catch (e) { /* ignore */ }
+            fast.classList.toggle('on', fastOn); fast.setAttribute('aria-pressed', fastOn ? 'true' : 'false');
+        };
+        renderCounters();
         try { if (navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); } } catch (e) { /* ignore */ }
         if (useNative) { detector = detector || new BarcodeDetector({formats: ['qr_code']}); }
         camTimer = setInterval(async function() {

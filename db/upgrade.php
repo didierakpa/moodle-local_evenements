@@ -312,5 +312,19 @@ function xmldb_local_evenements_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112800, 'local', 'evenements');
     }
 
+    if ($oldversion < 2026121900) {
+        $dbman = $DB->get_manager();
+        $table = new xmldb_table('local_evenements_booking');
+        $field = new xmldb_field('reminder2sent', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'surveysent');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $field = new xmldb_field('thankssent', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'reminder2sent');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026121900, 'local', 'evenements');
+    }
+
     return true;
 }
